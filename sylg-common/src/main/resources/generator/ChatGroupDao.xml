@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.ChatGroupDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.ChatGroup">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="owner_id" jdbcType="BIGINT" property="ownerId" />
+    <result column="avatar" jdbcType="VARCHAR" property="avatar" />
+    <result column="notice" jdbcType="VARCHAR" property="notice" />
+    <result column="max_count" jdbcType="INTEGER" property="maxCount" />
+    <result column="join_type" jdbcType="TINYINT" property="joinType" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, `name`, owner_id, avatar, notice, max_count, join_type, `status`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from chat_group
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from chat_group
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.ChatGroup" useGeneratedKeys="true">
+    insert into chat_group (`name`, owner_id, avatar, 
+      notice, max_count, join_type, 
+      `status`)
+    values (#{name,jdbcType=VARCHAR}, #{ownerId,jdbcType=BIGINT}, #{avatar,jdbcType=VARCHAR}, 
+      #{notice,jdbcType=VARCHAR}, #{maxCount,jdbcType=INTEGER}, #{joinType,jdbcType=TINYINT}, 
+      #{status,jdbcType=TINYINT})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.ChatGroup" useGeneratedKeys="true">
+    insert into chat_group
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="ownerId != null">
+        owner_id,
+      </if>
+      <if test="avatar != null">
+        avatar,
+      </if>
+      <if test="notice != null">
+        notice,
+      </if>
+      <if test="maxCount != null">
+        max_count,
+      </if>
+      <if test="joinType != null">
+        join_type,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="ownerId != null">
+        #{ownerId,jdbcType=BIGINT},
+      </if>
+      <if test="avatar != null">
+        #{avatar,jdbcType=VARCHAR},
+      </if>
+      <if test="notice != null">
+        #{notice,jdbcType=VARCHAR},
+      </if>
+      <if test="maxCount != null">
+        #{maxCount,jdbcType=INTEGER},
+      </if>
+      <if test="joinType != null">
+        #{joinType,jdbcType=TINYINT},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.ChatGroup">
+    update chat_group
+    <set>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=BIGINT},
+      </if>
+      <if test="avatar != null">
+        avatar = #{avatar,jdbcType=VARCHAR},
+      </if>
+      <if test="notice != null">
+        notice = #{notice,jdbcType=VARCHAR},
+      </if>
+      <if test="maxCount != null">
+        max_count = #{maxCount,jdbcType=INTEGER},
+      </if>
+      <if test="joinType != null">
+        join_type = #{joinType,jdbcType=TINYINT},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.ChatGroup">
+    update chat_group
+    set `name` = #{name,jdbcType=VARCHAR},
+      owner_id = #{ownerId,jdbcType=BIGINT},
+      avatar = #{avatar,jdbcType=VARCHAR},
+      notice = #{notice,jdbcType=VARCHAR},
+      max_count = #{maxCount,jdbcType=INTEGER},
+      join_type = #{joinType,jdbcType=TINYINT},
+      `status` = #{status,jdbcType=TINYINT}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

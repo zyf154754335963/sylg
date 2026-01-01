@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-admin/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-admin/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-ai-brain/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-ai-brain/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-auth/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-auth/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-chat/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-chat/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-gateway/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-im-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-im-server/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-resource/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-resource/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-search/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-search/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-social/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-social/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-user/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sylg-user/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.AiScheduleTaskDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.AiScheduleTask">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="task_date" jdbcType="DATE" property="taskDate" />
+    <result column="trigger_time" jdbcType="TIME" property="triggerTime" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+    <result column="intent" jdbcType="VARCHAR" property="intent" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, user_id, task_date, trigger_time, `status`, intent
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from ai_schedule_task
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from ai_schedule_task
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.AiScheduleTask" useGeneratedKeys="true">
+    insert into ai_schedule_task (user_id, task_date, trigger_time, 
+      `status`, intent)
+    values (#{userId,jdbcType=BIGINT}, #{taskDate,jdbcType=DATE}, #{triggerTime,jdbcType=TIME}, 
+      #{status,jdbcType=TINYINT}, #{intent,jdbcType=VARCHAR})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.AiScheduleTask" useGeneratedKeys="true">
+    insert into ai_schedule_task
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        user_id,
+      </if>
+      <if test="taskDate != null">
+        task_date,
+      </if>
+      <if test="triggerTime != null">
+        trigger_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="intent != null">
+        intent,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="taskDate != null">
+        #{taskDate,jdbcType=DATE},
+      </if>
+      <if test="triggerTime != null">
+        #{triggerTime,jdbcType=TIME},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+      <if test="intent != null">
+        #{intent,jdbcType=VARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.AiScheduleTask">
+    update ai_schedule_task
+    <set>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="taskDate != null">
+        task_date = #{taskDate,jdbcType=DATE},
+      </if>
+      <if test="triggerTime != null">
+        trigger_time = #{triggerTime,jdbcType=TIME},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+      <if test="intent != null">
+        intent = #{intent,jdbcType=VARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.AiScheduleTask">
+    update ai_schedule_task
+    set user_id = #{userId,jdbcType=BIGINT},
+      task_date = #{taskDate,jdbcType=DATE},
+      trigger_time = #{triggerTime,jdbcType=TIME},
+      `status` = #{status,jdbcType=TINYINT},
+      intent = #{intent,jdbcType=VARCHAR}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

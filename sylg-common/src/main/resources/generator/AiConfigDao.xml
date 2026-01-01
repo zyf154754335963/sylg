@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.AiConfigDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.AiConfig">
+    <id column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="ai_nickname" jdbcType="VARCHAR" property="aiNickname" />
+    <result column="ai_avatar" jdbcType="VARCHAR" property="aiAvatar" />
+    <result column="tone_model" jdbcType="VARCHAR" property="toneModel" />
+    <result column="persona_prompt" jdbcType="VARCHAR" property="personaPrompt" />
+    <result column="is_active" jdbcType="BOOLEAN" property="isActive" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    user_id, ai_nickname, ai_avatar, tone_model, persona_prompt, is_active
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from ai_config
+    where user_id = #{userId,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from ai_config
+    where user_id = #{userId,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="user_id" keyProperty="userId" parameterType="com.sylg.sylgcommon.dao.AiConfig" useGeneratedKeys="true">
+    insert into ai_config (ai_nickname, ai_avatar, tone_model, 
+      persona_prompt, is_active)
+    values (#{aiNickname,jdbcType=VARCHAR}, #{aiAvatar,jdbcType=VARCHAR}, #{toneModel,jdbcType=VARCHAR}, 
+      #{personaPrompt,jdbcType=VARCHAR}, #{isActive,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="user_id" keyProperty="userId" parameterType="com.sylg.sylgcommon.dao.AiConfig" useGeneratedKeys="true">
+    insert into ai_config
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="aiNickname != null">
+        ai_nickname,
+      </if>
+      <if test="aiAvatar != null">
+        ai_avatar,
+      </if>
+      <if test="toneModel != null">
+        tone_model,
+      </if>
+      <if test="personaPrompt != null">
+        persona_prompt,
+      </if>
+      <if test="isActive != null">
+        is_active,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="aiNickname != null">
+        #{aiNickname,jdbcType=VARCHAR},
+      </if>
+      <if test="aiAvatar != null">
+        #{aiAvatar,jdbcType=VARCHAR},
+      </if>
+      <if test="toneModel != null">
+        #{toneModel,jdbcType=VARCHAR},
+      </if>
+      <if test="personaPrompt != null">
+        #{personaPrompt,jdbcType=VARCHAR},
+      </if>
+      <if test="isActive != null">
+        #{isActive,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.AiConfig">
+    update ai_config
+    <set>
+      <if test="aiNickname != null">
+        ai_nickname = #{aiNickname,jdbcType=VARCHAR},
+      </if>
+      <if test="aiAvatar != null">
+        ai_avatar = #{aiAvatar,jdbcType=VARCHAR},
+      </if>
+      <if test="toneModel != null">
+        tone_model = #{toneModel,jdbcType=VARCHAR},
+      </if>
+      <if test="personaPrompt != null">
+        persona_prompt = #{personaPrompt,jdbcType=VARCHAR},
+      </if>
+      <if test="isActive != null">
+        is_active = #{isActive,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where user_id = #{userId,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.AiConfig">
+    update ai_config
+    set ai_nickname = #{aiNickname,jdbcType=VARCHAR},
+      ai_avatar = #{aiAvatar,jdbcType=VARCHAR},
+      tone_model = #{toneModel,jdbcType=VARCHAR},
+      persona_prompt = #{personaPrompt,jdbcType=VARCHAR},
+      is_active = #{isActive,jdbcType=BOOLEAN}
+    where user_id = #{userId,jdbcType=BIGINT}
+  </update>
+</mapper>

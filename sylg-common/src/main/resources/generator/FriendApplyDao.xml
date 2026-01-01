@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.FriendApplyDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.FriendApply">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="applicant_id" jdbcType="BIGINT" property="applicantId" />
+    <result column="target_id" jdbcType="BIGINT" property="targetId" />
+    <result column="apply_msg" jdbcType="VARCHAR" property="applyMsg" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+    <result column="audit_msg" jdbcType="VARCHAR" property="auditMsg" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, applicant_id, target_id, apply_msg, `status`, audit_msg, create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from friend_apply
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from friend_apply
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.FriendApply" useGeneratedKeys="true">
+    insert into friend_apply (applicant_id, target_id, apply_msg, 
+      `status`, audit_msg, create_time
+      )
+    values (#{applicantId,jdbcType=BIGINT}, #{targetId,jdbcType=BIGINT}, #{applyMsg,jdbcType=VARCHAR}, 
+      #{status,jdbcType=TINYINT}, #{auditMsg,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}
+      )
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.FriendApply" useGeneratedKeys="true">
+    insert into friend_apply
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="applicantId != null">
+        applicant_id,
+      </if>
+      <if test="targetId != null">
+        target_id,
+      </if>
+      <if test="applyMsg != null">
+        apply_msg,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="auditMsg != null">
+        audit_msg,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="applicantId != null">
+        #{applicantId,jdbcType=BIGINT},
+      </if>
+      <if test="targetId != null">
+        #{targetId,jdbcType=BIGINT},
+      </if>
+      <if test="applyMsg != null">
+        #{applyMsg,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+      <if test="auditMsg != null">
+        #{auditMsg,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.FriendApply">
+    update friend_apply
+    <set>
+      <if test="applicantId != null">
+        applicant_id = #{applicantId,jdbcType=BIGINT},
+      </if>
+      <if test="targetId != null">
+        target_id = #{targetId,jdbcType=BIGINT},
+      </if>
+      <if test="applyMsg != null">
+        apply_msg = #{applyMsg,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+      <if test="auditMsg != null">
+        audit_msg = #{auditMsg,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.FriendApply">
+    update friend_apply
+    set applicant_id = #{applicantId,jdbcType=BIGINT},
+      target_id = #{targetId,jdbcType=BIGINT},
+      apply_msg = #{applyMsg,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=TINYINT},
+      audit_msg = #{auditMsg,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

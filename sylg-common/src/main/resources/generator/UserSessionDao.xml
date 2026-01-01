@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.UserSessionDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.UserSession">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="peer_id" jdbcType="BIGINT" property="peerId" />
+    <result column="session_type" jdbcType="TINYINT" property="sessionType" />
+    <result column="unread_count" jdbcType="INTEGER" property="unreadCount" />
+    <result column="is_top" jdbcType="BOOLEAN" property="isTop" />
+    <result column="is_disturb" jdbcType="BOOLEAN" property="isDisturb" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, user_id, conversation_id, peer_id, session_type, unread_count, is_top, is_disturb, 
+    update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from user_session
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from user_session
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.UserSession" useGeneratedKeys="true">
+    insert into user_session (user_id, conversation_id, peer_id, 
+      session_type, unread_count, is_top, 
+      is_disturb, update_time)
+    values (#{userId,jdbcType=BIGINT}, #{conversationId,jdbcType=VARCHAR}, #{peerId,jdbcType=BIGINT}, 
+      #{sessionType,jdbcType=TINYINT}, #{unreadCount,jdbcType=INTEGER}, #{isTop,jdbcType=BOOLEAN}, 
+      #{isDisturb,jdbcType=BOOLEAN}, #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.UserSession" useGeneratedKeys="true">
+    insert into user_session
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        user_id,
+      </if>
+      <if test="conversationId != null">
+        conversation_id,
+      </if>
+      <if test="peerId != null">
+        peer_id,
+      </if>
+      <if test="sessionType != null">
+        session_type,
+      </if>
+      <if test="unreadCount != null">
+        unread_count,
+      </if>
+      <if test="isTop != null">
+        is_top,
+      </if>
+      <if test="isDisturb != null">
+        is_disturb,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="conversationId != null">
+        #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="peerId != null">
+        #{peerId,jdbcType=BIGINT},
+      </if>
+      <if test="sessionType != null">
+        #{sessionType,jdbcType=TINYINT},
+      </if>
+      <if test="unreadCount != null">
+        #{unreadCount,jdbcType=INTEGER},
+      </if>
+      <if test="isTop != null">
+        #{isTop,jdbcType=BOOLEAN},
+      </if>
+      <if test="isDisturb != null">
+        #{isDisturb,jdbcType=BOOLEAN},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.UserSession">
+    update user_session
+    <set>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="conversationId != null">
+        conversation_id = #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="peerId != null">
+        peer_id = #{peerId,jdbcType=BIGINT},
+      </if>
+      <if test="sessionType != null">
+        session_type = #{sessionType,jdbcType=TINYINT},
+      </if>
+      <if test="unreadCount != null">
+        unread_count = #{unreadCount,jdbcType=INTEGER},
+      </if>
+      <if test="isTop != null">
+        is_top = #{isTop,jdbcType=BOOLEAN},
+      </if>
+      <if test="isDisturb != null">
+        is_disturb = #{isDisturb,jdbcType=BOOLEAN},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.UserSession">
+    update user_session
+    set user_id = #{userId,jdbcType=BIGINT},
+      conversation_id = #{conversationId,jdbcType=VARCHAR},
+      peer_id = #{peerId,jdbcType=BIGINT},
+      session_type = #{sessionType,jdbcType=TINYINT},
+      unread_count = #{unreadCount,jdbcType=INTEGER},
+      is_top = #{isTop,jdbcType=BOOLEAN},
+      is_disturb = #{isDisturb,jdbcType=BOOLEAN},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

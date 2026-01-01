@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.ImMsgIndexDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.ImMsgIndex">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="date_str" jdbcType="DATE" property="dateStr" />
+    <result column="part_num" jdbcType="INTEGER" property="partNum" />
+    <result column="oss_url" jdbcType="VARCHAR" property="ossUrl" />
+    <result column="file_size" jdbcType="BIGINT" property="fileSize" />
+    <result column="msg_count" jdbcType="INTEGER" property="msgCount" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, conversation_id, date_str, part_num, oss_url, file_size, msg_count, create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from im_msg_index
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from im_msg_index
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.ImMsgIndex" useGeneratedKeys="true">
+    insert into im_msg_index (conversation_id, date_str, part_num, 
+      oss_url, file_size, msg_count, 
+      create_time)
+    values (#{conversationId,jdbcType=VARCHAR}, #{dateStr,jdbcType=DATE}, #{partNum,jdbcType=INTEGER}, 
+      #{ossUrl,jdbcType=VARCHAR}, #{fileSize,jdbcType=BIGINT}, #{msgCount,jdbcType=INTEGER}, 
+      #{createTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.ImMsgIndex" useGeneratedKeys="true">
+    insert into im_msg_index
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="conversationId != null">
+        conversation_id,
+      </if>
+      <if test="dateStr != null">
+        date_str,
+      </if>
+      <if test="partNum != null">
+        part_num,
+      </if>
+      <if test="ossUrl != null">
+        oss_url,
+      </if>
+      <if test="fileSize != null">
+        file_size,
+      </if>
+      <if test="msgCount != null">
+        msg_count,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="conversationId != null">
+        #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="dateStr != null">
+        #{dateStr,jdbcType=DATE},
+      </if>
+      <if test="partNum != null">
+        #{partNum,jdbcType=INTEGER},
+      </if>
+      <if test="ossUrl != null">
+        #{ossUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="fileSize != null">
+        #{fileSize,jdbcType=BIGINT},
+      </if>
+      <if test="msgCount != null">
+        #{msgCount,jdbcType=INTEGER},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.ImMsgIndex">
+    update im_msg_index
+    <set>
+      <if test="conversationId != null">
+        conversation_id = #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="dateStr != null">
+        date_str = #{dateStr,jdbcType=DATE},
+      </if>
+      <if test="partNum != null">
+        part_num = #{partNum,jdbcType=INTEGER},
+      </if>
+      <if test="ossUrl != null">
+        oss_url = #{ossUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="fileSize != null">
+        file_size = #{fileSize,jdbcType=BIGINT},
+      </if>
+      <if test="msgCount != null">
+        msg_count = #{msgCount,jdbcType=INTEGER},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.ImMsgIndex">
+    update im_msg_index
+    set conversation_id = #{conversationId,jdbcType=VARCHAR},
+      date_str = #{dateStr,jdbcType=DATE},
+      part_num = #{partNum,jdbcType=INTEGER},
+      oss_url = #{ossUrl,jdbcType=VARCHAR},
+      file_size = #{fileSize,jdbcType=BIGINT},
+      msg_count = #{msgCount,jdbcType=INTEGER},
+      create_time = #{createTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

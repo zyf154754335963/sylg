@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generate.GroupMemberDao">
+  <resultMap id="BaseResultMap" type="com.sylg.sylgcommon.dao.GroupMember">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="group_id" jdbcType="BIGINT" property="groupId" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="alias_name" jdbcType="VARCHAR" property="aliasName" />
+    <result column="role" jdbcType="TINYINT" property="role" />
+    <result column="mute_end_time" jdbcType="TIMESTAMP" property="muteEndTime" />
+    <result column="join_time" jdbcType="TIMESTAMP" property="joinTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, group_id, user_id, alias_name, `role`, mute_end_time, join_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from group_member
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from group_member
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.GroupMember" useGeneratedKeys="true">
+    insert into group_member (group_id, user_id, alias_name, 
+      `role`, mute_end_time, join_time
+      )
+    values (#{groupId,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{aliasName,jdbcType=VARCHAR}, 
+      #{role,jdbcType=TINYINT}, #{muteEndTime,jdbcType=TIMESTAMP}, #{joinTime,jdbcType=TIMESTAMP}
+      )
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.sylg.sylgcommon.dao.GroupMember" useGeneratedKeys="true">
+    insert into group_member
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="groupId != null">
+        group_id,
+      </if>
+      <if test="userId != null">
+        user_id,
+      </if>
+      <if test="aliasName != null">
+        alias_name,
+      </if>
+      <if test="role != null">
+        `role`,
+      </if>
+      <if test="muteEndTime != null">
+        mute_end_time,
+      </if>
+      <if test="joinTime != null">
+        join_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="groupId != null">
+        #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="aliasName != null">
+        #{aliasName,jdbcType=VARCHAR},
+      </if>
+      <if test="role != null">
+        #{role,jdbcType=TINYINT},
+      </if>
+      <if test="muteEndTime != null">
+        #{muteEndTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="joinTime != null">
+        #{joinTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.sylg.sylgcommon.dao.GroupMember">
+    update group_member
+    <set>
+      <if test="groupId != null">
+        group_id = #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="aliasName != null">
+        alias_name = #{aliasName,jdbcType=VARCHAR},
+      </if>
+      <if test="role != null">
+        `role` = #{role,jdbcType=TINYINT},
+      </if>
+      <if test="muteEndTime != null">
+        mute_end_time = #{muteEndTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="joinTime != null">
+        join_time = #{joinTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.sylg.sylgcommon.dao.GroupMember">
+    update group_member
+    set group_id = #{groupId,jdbcType=BIGINT},
+      user_id = #{userId,jdbcType=BIGINT},
+      alias_name = #{aliasName,jdbcType=VARCHAR},
+      `role` = #{role,jdbcType=TINYINT},
+      mute_end_time = #{muteEndTime,jdbcType=TIMESTAMP},
+      join_time = #{joinTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>
