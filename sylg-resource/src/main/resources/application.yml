@@ -1,80 +1,79 @@
 server:
-  port: 8083 # 服务端口配置
+  port: 8087 # 【修改】修正为规划文档中的资源服务端口 (原8083是聊天服务)
+  compression: # 【新增】开启服务器响应压缩，优化内部 Feign 传输效率
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,application/octet-stream
+    min-response-size: 2048 # 超过 2KB 才压缩
 
 spring:
   application:
     name: sylg-resource # 应用名称
 
   # ===================================================================
-  # 1. Nacos 配置中心（新）
-  # 针对Spring Boot 2.4+ 使用 config.import 方式配置
+  # 1. Nacos 配置中心
   # ===================================================================
   config:
     import:
-      - optional:nacos:${spring.application.name}.yml # 引入 Nacos 配置文件（可选）
+      - optional:nacos:${spring.application.name}.yml
   cloud:
     nacos:
-      server-addr: 192.168.222.130:8848 # Nacos 服务地址
-      username: nacos # Nacos 用户名（生产环境请修改）
-      password: nacos # Nacos 密码（生产环境请修改）
+      server-addr: 192.168.222.130:8848
+      username: nacos
+      password: nacos
       discovery:
-        enabled: true # 启用服务发现
+        enabled: true
         group: DEFAULT_GROUP
       config:
-        enabled: true # 启用配置中心
+        enabled: true
         group: DEFAULT_GROUP
-        file-extension: yml # 配置文件格式
+        file-extension: yml
 
   # ===================================================================
-  # 2. 邮件配置（163邮箱 SSL 加密）
+  # 2. 邮件配置
   # ===================================================================
   mail:
     host: smtp.163.com
     port: 465
     username: m15754335963@163.com
-    password: ${MAIL_AUTHTOKEN_PERSONAL_163} # 授权码
+    password: ${MAIL_AUTHTOKEN_PERSONAL_163}
     default-encoding: UTF-8
     protocol: smtp
     properties:
       mail:
         smtp:
           auth: true
-          # 使用 SSL 加密连接（适用于 163 邮箱）
           ssl:
             enable: true
             trust: "*"
-          # 启用STARTTLS
           starttls:
             enable: true
             required: true
-          # 设置Socket连接超时参数
           socketFactory:
             port: 465
             class: javax.net.ssl.SSLSocketFactory
             fallback: false
-        # 开启Debug模式会打印详细日志（生产环境建议设为false）
-        debug: true
+        debug: false # 【建议】生产/测试环境改为 false，避免日志过多
 
   # ===================================================================
-  # 3. 数据源（MySQL）
+  # 3. 数据源 (MySQL)
   # ===================================================================
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://192.168.222.130:3306/db_sylg?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
-    username: root # 数据库用户名
-    password: 123456 # 数据库密码
+    username: root
+    password: 123456
 
   # ===================================================================
   # 4. JPA 配置
   # ===================================================================
   jpa:
-    show-sql: true # 控制台显示 SQL
-    open-in-view: false # 关闭 OpenSessionInView 过滤器
+    show-sql: true
+    open-in-view: false
     hibernate:
-      ddl-auto: update # 自动建表策略（none/validate/update/create）
+      ddl-auto: update
     properties:
       hibernate:
-        format_sql: true # 格式化 SQL
+        format_sql: true
         dialect: org.hibernate.dialect.MySQLDialect
 
   # ===================================================================
@@ -84,7 +83,7 @@ spring:
     redis:
       host: 192.168.222.130
       port: 6379
-      password: 123456 # Redis密码
+      password: 123456
       database: 0
       timeout: 3000ms
       lettuce:
@@ -95,38 +94,50 @@ spring:
           min-idle: 0
 
   # ===================================================================
-  # 6. 文件上传配置（OSS相关）
+  # 6. 文件上传配置（Servlet 限制）
   # ===================================================================
   servlet:
     multipart:
-      max-file-size: 50MB      # 单个文件最大限制
-      max-request-size: 100MB  # 请求总大小限制
+      max-file-size: 512MB      # 文件最大 512MB
+      max-request-size: 612MB   # 请求最大612MB
 
 # ===================================================================
-# 自定义配置（OSS及短信服务，可通过 @Value 或 @ConfigurationProperties 读取）
+# 7. Actuator 监控 (为微服务健康检查)
+# ===================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*" # 暴露所有端点，供 Nacos/Sentinel 检查
+  endpoint:
+    health:
+      show-details: always
+
+# ===================================================================
+# 自定义配置
 # ===================================================================
 aliyun:
   # 阿里云 OSS
   oss:
-    endpoint: oss-cn-beijing.aliyuncs.com # 服务节点
-    access-key-id: ${ALIYUN_ACCESS_KEY_ID}      # 阿里云 AK
-    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET} # 阿里云 SK
-    bucket-name: sylg-bucket          # 存储桶名称
-    url-prefix: https://sylg-bucket.oss-cn-beijing.aliyuncs.com/  # 访问域名前缀
+    endpoint: oss-cn-beijing.aliyuncs.com
+    access-key-id: ${ALIYUN_ACCESS_KEY_ID}
+    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
+    bucket-name: sylg-bucket          # 请确保此处是真实的 bucket 名称
+    url-prefix: https://sylg-bucket.oss-cn-beijing.aliyuncs.com/
 
   # 阿里云 SMS
   sms:
-    access-key-id: ${ALIYUN_ACCESS_KEY_ID}      # 复用 OSS 的访问密钥
+    access-key-id: ${ALIYUN_ACCESS_KEY_ID}
     access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
-    endpoint: dysmsapi.aliyuncs.com        # 短信服务API地址
-    sign-name: 速通互联验证码                 # 短信签名
-    template-code: 100001           # 短信模板ID
+    endpoint: dypnsapi.aliyuncs.com       # 【注意】通常短信接口是 dysmsapi，请确认
+    sign-name: 速通互联验证码
+    template-code: 100001
 
 springdoc:
   api-docs:
-    path: /v3/api-docs  # OpenAPI JSON 地址
+    path: /v3/api-docs
   swagger-ui:
-    path: /swagger-ui.html  # Swagger UI 页面
+    path: /swagger-ui.html
     enabled: true
   info:
     title: 资源服务API

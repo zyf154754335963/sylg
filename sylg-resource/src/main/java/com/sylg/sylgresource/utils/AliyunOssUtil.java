@@ -2,51 +2,49 @@ package com.sylg.sylgresource.utils;
 
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
-import com.aliyun.oss.model.OSSObject;  // 注意：OSSObject 在 model 包下
+import com.aliyun.oss.model.GeneratePresignedUrlRequest;
+import com.aliyun.oss.model.OSSObject;
 import com.aliyun.oss.model.ObjectMetadata;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
-
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.*;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * 阿里云 OSS 文件上传工具类（完整修复版）
- * 修复内容：
- * 1. 解决 OSSObject 资源泄漏问题
- * 2. 完善 uploadFile(InputStream) 方法，增加 contentLength 参数
- * 3. 优化异常处理和资源管理
- */
+@Slf4j
 @Component
 public class AliyunOssUtil {
 
     @Value("${aliyun.oss.endpoint}")
     private String endpoint;
-
     @Value("${aliyun.oss.access-key-id}")
     private String accessKeyId;
-
     @Value("${aliyun.oss.access-key-secret}")
     private String accessKeySecret;
-
     @Value("${aliyun.oss.bucket-name}")
     private String bucketName;
-
     @Value("${aliyun.oss.url-prefix}")
     private String urlPrefix;
 
     private OSS ossClient;
-
-    /** 单例实例，用于支持静态方法调用 */
     private static AliyunOssUtil instance;
+
+    // 定义大文件阈值：50MB。超过此大小不建议转为 byte[]
+    private static final long LARGE_FILE_THRESHOLD = 50 * 1024 * 1024;
 
     @PostConstruct
     public void init() {
@@ -56,258 +54,256 @@ public class AliyunOssUtil {
 
     @PreDestroy
     public void destroy() {
-        if (ossClient != null) {
-            ossClient.shutdown();
-        }
+        if (ossClient != null) ossClient.shutdown();
     }
 
-    /** 核心上传方法（私有，非静态） */
-    private String uploadCore(MultipartFile file, String directory) throws IOException {
-        if (file == null || file.isEmpty()) {
-            throw new IOException("上传文件不能为空");
-        }
-
-        String originalFilename = file.getOriginalFilename();
-        if (StringUtils.isBlank(originalFilename)) {
-            throw new IOException("上传文件名不能为空");
-        }
-
-        String suffix = originalFilename.contains(".")
-                ? originalFilename.substring(originalFilename.lastIndexOf("."))
-                : "";
-
-        String uuid = UUID.randomUUID().toString().replaceAll("-", "");
-        String objectName = directory + uuid + suffix;
-
-        ObjectMetadata metadata = new ObjectMetadata();
-        metadata.setContentLength(file.getSize());
-        metadata.setContentType(file.getContentType());
-
-        ossClient.putObject(bucketName, objectName, file.getInputStream(), metadata);
-
-        return urlPrefix + objectName;
+    private static void checkInstance() {
+        if (instance == null) throw new IllegalStateException("AliyunOssUtil 未初始化");
     }
 
-    // ==================== 原有上传静态方法 ====================
+    // ==================== 0. 核心上传逻辑（私有） ====================
 
     /**
-     * 上传图片文件
+     * 核心上传方法
      */
-    public static String uploadImage(MultipartFile file) throws IOException {
-        checkInstance();
-        return instance.uploadCore(file, "images/");
-    }
-
-    /**
-     * 上传文档文件
-     */
-    public static String uploadDocument(MultipartFile file) throws IOException {
-        checkInstance();
-        return instance.uploadCore(file, "documents/");
-    }
-
-    /**
-     * 上传语音文件
-     */
-    public static String uploadVoice(MultipartFile file) throws IOException {
-        checkInstance();
-        return instance.uploadCore(file, "voices/");
-    }
-
-    /**
-     * 上传文件到默认目录 files/
-     */
-    public static String uploadFile(MultipartFile file) throws IOException {
-        checkInstance();
-        return instance.uploadCore(file, "files/");
-    }
-
-    /**
-     * 上传文件到指定目录
-     */
-    public static String uploadFile(MultipartFile file, String directory) throws IOException {
-        checkInstance();
-        if (!directory.endsWith("/")) {
-            directory += "/";
-        }
-        return instance.uploadCore(file, directory);
-    }
-
-    /**
-     * 通过 InputStream 上传文件（完整版：包含 contentLength）
-     *
-     * @param inputStream 输入流
-     * @param originalFilename 原始文件名（用于提取后缀）
-     * @param directory 目标目录
-     * @param contentType MIME 类型（可为空，默认 application/octet-stream）
-     * @param contentLength 文件大小（字节）
-     * @return 上传后的完整 URL
-     */
-    public static String uploadFile(InputStream inputStream, String originalFilename,
-                                    String directory, String contentType,
-                                    long contentLength) throws IOException {
-        checkInstance();
-
+    private String uploadCore(InputStream inputStream, String originalFilename, String directory, String contentType, long size) throws IOException {
         if (inputStream == null) {
             throw new IOException("输入流不能为空");
         }
-        if (StringUtils.isBlank(originalFilename)) {
-            throw new IOException("原始文件名不能为空");
-        }
-        if (contentLength <= 0) {
-            throw new IOException("文件大小必须大于 0");
-        }
-        if (!directory.endsWith("/")) {
-            directory += "/";
-        }
 
-        String suffix = originalFilename.contains(".")
+        // 1. 路径处理
+        String datePath = DateFormatUtils.format(new Date(), "yyyy/MM/dd");
+        // 确保目录以 / 结尾，且不以 / 开头（避免 creating //images）
+        if (directory.startsWith("/")) directory = directory.substring(1);
+        if (!directory.endsWith("/")) directory = directory + "/";
+
+        // 2. 文件名处理
+        String suffix = (originalFilename != null && originalFilename.contains("."))
                 ? originalFilename.substring(originalFilename.lastIndexOf("."))
                 : "";
-        String uuid = UUID.randomUUID().toString().replaceAll("-", "");
-        String objectName = directory + uuid + suffix;
+        String fileName = UUID.randomUUID().toString().replace("-", "") + suffix;
+        String objectName = directory + datePath + "/" + fileName;
 
+        // 3. 元数据处理
         ObjectMetadata metadata = new ObjectMetadata();
-        metadata.setContentLength(contentLength);
+        if (size > 0) metadata.setContentLength(size); // 必须设置长度，否则大文件可能会由 OSS SDK 缓存到内存导致 OOM
         if (StringUtils.isNotBlank(contentType)) {
             metadata.setContentType(contentType);
         } else {
             metadata.setContentType("application/octet-stream");
         }
 
-        instance.ossClient.putObject(instance.bucketName, objectName, inputStream, metadata);
-
-        return instance.urlPrefix + objectName;
+        // 4. 上传
+        try {
+            ossClient.putObject(bucketName, objectName, inputStream, metadata);
+            log.info("OSS上传成功: {}", objectName);
+            return urlPrefix + objectName;
+        } catch (Exception e) {
+            log.error("OSS上传失败: {}", objectName, e);
+            throw new IOException("OSS上传失败", e);
+        } finally {
+            // 确保流被关闭
+            try {
+                inputStream.close();
+            } catch (IOException ignored) {}
+        }
     }
 
     /**
-     * 通过 InputStream 上传文件（简化版：不指定 contentLength，适合小文件）
-     * ⚠️ 警告：此方法会将整个流读入内存以计算大小，不适合大文件
+     * MultipartFile 通用上传代理
      */
-    public static String uploadFile(InputStream inputStream, String originalFilename,
-                                    String directory, String contentType) throws IOException {
+    private static String uploadMultipartFile(MultipartFile file, String directory) throws IOException {
         checkInstance();
-
-        if (inputStream == null) {
-            throw new IOException("输入流不能为空");
+        if (file == null || file.isEmpty()) {
+            throw new IOException("上传文件不能为空");
         }
-
-        // 读取流到内存以计算大小（不推荐用于大文件）
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        byte[] buffer = new byte[8192];
-        int len;
-        while ((len = inputStream.read(buffer)) != -1) {
-            baos.write(buffer, 0, len);
-        }
-        byte[] data = baos.toByteArray();
-
-        // 使用完整版方法上传
-        try (InputStream byteInputStream = new java.io.ByteArrayInputStream(data)) {
-            return uploadFile(byteInputStream, originalFilename, directory, contentType, data.length);
-        }
+        return instance.uploadCore(
+                file.getInputStream(),
+                file.getOriginalFilename(),
+                directory,
+                file.getContentType(),
+                file.getSize()
+        );
     }
 
-    // ==================== 从 URL 操作文件 ====================
-
-    /**
-     * 从 OSS URL 中提取 objectName（内部私有方法）
-     */
     private static String extractObjectName(String url) {
-        checkInstance();
-        if (StringUtils.isBlank(url) || !url.startsWith(instance.urlPrefix)) {
-            throw new IllegalArgumentException("无效的 OSS URL，必须以配置的 url-prefix 开头: " + url);
-        }
-        return url.substring(instance.urlPrefix.length());
+        if (StringUtils.isBlank(url)) throw new IllegalArgumentException("URL不能为空");
+        return url.startsWith(instance.urlPrefix) ? url.substring(instance.urlPrefix.length()) : url;
     }
 
+    // ==================== 1. 业务分类上传方法 ====================
+
     /**
-     * 从 URL 获取文件名（即 objectName 的最后一部分，例如：uuid.jpg）
+     * 上传图片 (保存到 images/yyyy/MM/dd/)
      */
-    public static String getFileName(String url) {
-        String objectName = extractObjectName(url);
-        return objectName.substring(objectName.lastIndexOf("/") + 1);
+    public static String uploadImage(MultipartFile file) throws IOException {
+        return uploadMultipartFile(file, "images/");
     }
 
     /**
-     * 从 URL 获取完整的文件信息 Map（包括文件名、objectKey、大小、ContentType、最后修改时间等）
+     * 上传文档 (保存到 documents/yyyy/MM/dd/)
+     */
+    public static String uploadDocument(MultipartFile file) throws IOException {
+        return uploadMultipartFile(file, "documents/");
+    }
+
+    /**
+     * 上传视频 (保存到 videos/yyyy/MM/dd/)
+     */
+    public static String uploadVideo(MultipartFile file) throws IOException {
+        return uploadMultipartFile(file, "videos/");
+    }
+
+    /**
+     * 上传音频 (保存到 voices/yyyy/MM/dd/)
+     */
+    public static String uploadVoice(MultipartFile file) throws IOException {
+        return uploadMultipartFile(file, "voices/");
+    }
+
+    /**
+     * 上传聊天记录 (保存到 chatHistory/yyyy/MM/dd/)
+     */
+    public static String uploadChatHistory(MultipartFile file) throws IOException {
+        return uploadMultipartFile(file, "chatHistory/");
+    }
+
+    /**
+     * 通用文件上传 (保存到 files/yyyy/MM/dd/)
+     */
+    public static String uploadFile(MultipartFile file) throws IOException {
+        return uploadMultipartFile(file, "files/");
+    }
+
+    /**
+     * 指定目录上传
+     */
+    public static String uploadFile(MultipartFile file, String directory) throws IOException {
+        return uploadMultipartFile(file, directory);
+    }
+
+    /**
+     * 【高级】纯流式上传
+     * 适用于后端动态生成文件（如Excel导出）、网络转发等场景，无需产生 MultipartFile 对象
+     */
+    public static String uploadInputStream(InputStream inputStream, String originalFilename, String directory) throws IOException {
+        checkInstance();
+        return instance.uploadCore(inputStream, originalFilename, directory, null, -1);
+    }
+
+    // ==================== 2. 删除文件 ====================
+
+    public static boolean deleteFile(String url) {
+        checkInstance();
+        String objectName = extractObjectName(url);
+        try {
+            boolean exists = instance.ossClient.doesObjectExist(instance.bucketName, objectName);
+            if (!exists) {
+                log.warn("文件不存在，跳过删除: {}", objectName);
+                return true;
+            }
+            instance.ossClient.deleteObject(instance.bucketName, objectName);
+            log.info("文件已删除: {}", objectName);
+            return true;
+        } catch (Exception e) {
+            log.error("删除文件异常: {}", url, e);
+            return false;
+        }
+    }
+
+    // ==================== 3. 下载与信息获取 ====================
+
+    /**
+     * 获取文件元信息（不下载文件内容）
+     * 用于前端需要显示文件大小、类型或最后修改时间时调用
      */
     public static Map<String, Object> getFileInfo(String url) {
         checkInstance();
         String objectName = extractObjectName(url);
-        String fileName = objectName.substring(objectName.lastIndexOf("/") + 1);
+        try {
+            ObjectMetadata metadata = instance.ossClient.getObjectMetadata(instance.bucketName, objectName);
+            Map<String, Object> info = new HashMap<>();
+            String fileName = objectName.substring(objectName.lastIndexOf("/") + 1);
 
-        ObjectMetadata metadata = instance.ossClient.getObjectMetadata(instance.bucketName, objectName);
-
-        Map<String, Object> info = new HashMap<>();
-        info.put("fileName", fileName);                      // 显示文件名（UUID + 后缀）
-        info.put("objectName", objectName);                  // 完整 objectKey（含目录）
-        info.put("size", metadata.getContentLength());       // 文件大小（字节）
-        info.put("contentType", metadata.getContentType());  // MIME 类型
-        info.put("lastModified", metadata.getLastModified()); // 最后修改时间（Date）
-
-        return info;
+            info.put("fileName", fileName);
+            info.put("size", metadata.getContentLength()); // 字节
+            info.put("contentType", metadata.getContentType());
+            info.put("lastModified", metadata.getLastModified());
+            info.put("eTag", metadata.getETag());
+            return info;
+        } catch (Exception e) {
+            log.error("获取文件元信息失败: {}", url, e);
+            return null;
+        }
     }
 
     /**
-     * 从 URL 下载文件，返回 OSSObject
-     * ⚠️ 重要：调用方必须关闭返回的 OSSObject（推荐使用 try-with-resources）
-     *
-     * 使用示例：
-     * try (OSSObject ossObject = AliyunOssUtil.downloadFile(url);
-     *      InputStream inputStream = ossObject.getObjectContent()) {
-     *     // 处理 inputStream
-     * }
+     * 【新增】生成签名 URL (供前端直接下载)
+     * @param url 文件完整 URL 或 ObjectName
+     * @param expireSeconds 过期时间(秒)
+     * @return 带签名的临时 URL
      */
-    public static OSSObject downloadFile(String url) throws IOException {
+    public static String generatePresignedUrl(String url, int expireSeconds) {
         checkInstance();
         String objectName = extractObjectName(url);
-        return instance.ossClient.getObject(instance.bucketName, objectName);
+        Date expiration = new Date(System.currentTimeMillis() + expireSeconds * 1000L);
+        GeneratePresignedUrlRequest request = new GeneratePresignedUrlRequest(instance.bucketName, objectName);
+        request.setExpiration(expiration);
+
+        URL signedUrl = instance.ossClient.generatePresignedUrl(request);
+        return signedUrl.toString();
     }
 
     /**
-     * 从 URL 下载文件，返回 byte[]（适合小文件，建议 < 50MB，避免 OOM）
+     * 【内部调用】获取文件字节流
+     * 注意：仅用于微服务内部小文件传输 (<50MB)
      */
     public static byte[] downloadFileAsBytes(String url) throws IOException {
-        // 使用 try-with-resources 自动关闭 OSSObject 和 InputStream
-        try (OSSObject ossObject = downloadFile(url);
-             InputStream inputStream = ossObject.getObjectContent();
+        checkInstance();
+        String objectName = extractObjectName(url);
+        ObjectMetadata metadata = instance.ossClient.getObjectMetadata(instance.bucketName, objectName);
+
+        if (metadata.getContentLength() > LARGE_FILE_THRESHOLD) {
+            throw new IOException("文件过大(>50MB)，禁止加载到内存，请使用 PresignedUrl 方式下载");
+        }
+
+        try (OSSObject ossObject = instance.ossClient.getObject(instance.bucketName, objectName);
+             InputStream is = ossObject.getObjectContent();
              ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 
-            byte[] buffer = new byte[8192];
-            int len;
-            while ((len = inputStream.read(buffer)) != -1) {
-                baos.write(buffer, 0, len);
-            }
+            StreamUtils.copy(is, baos);
             return baos.toByteArray();
         }
     }
 
     /**
-     * 删除 OSS 文件（通过 URL）
+     * 流式下载到 Response (适用于浏览器直接请求后端接口)
      */
-    public static void deleteFile(String url) {
+    public static void downloadToResponse(String url, HttpServletResponse response, boolean isPreview) throws IOException {
         checkInstance();
         String objectName = extractObjectName(url);
-        instance.ossClient.deleteObject(instance.bucketName, objectName);
-    }
+        OSSObject ossObject = instance.ossClient.getObject(instance.bucketName, objectName);
 
-    /**
-     * 检查文件是否存在（通过 URL）
-     */
-    public static boolean fileExists(String url) {
-        checkInstance();
-        try {
-            String objectName = extractObjectName(url);
-            return instance.ossClient.doesObjectExist(instance.bucketName, objectName);
+        try (InputStream inputStream = new BufferedInputStream(ossObject.getObjectContent());
+             OutputStream outputStream = response.getOutputStream()) {
+
+            ObjectMetadata metadata = ossObject.getObjectMetadata();
+            String fileName = objectName.substring(objectName.lastIndexOf("/") + 1);
+            String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replaceAll("\\+", "%20");
+
+            response.reset();
+            response.setContentType(metadata.getContentType());
+            response.setContentLengthLong(metadata.getContentLength());
+
+            String dispositionType = isPreview ? "inline" : "attachment";
+            response.setHeader("Content-Disposition", dispositionType + "; filename*=UTF-8''" + encodedFileName);
+            response.setHeader("Accept-Ranges", "bytes");
+
+            StreamUtils.copy(inputStream, outputStream);
+            outputStream.flush();
         } catch (Exception e) {
-            return false;
-        }
-    }
-
-    /** 静态方法调用前的安全检查 */
-    private static void checkInstance() {
-        if (instance == null) {
-            throw new IllegalStateException("AliyunOssUtil 未初始化，请确保 Spring 容器已启动并注入了该 Bean");
+            log.error("下载流传输失败: {}", url, e);
+            throw new IOException("下载失败", e);
         }
     }
 }

@@ -5,6 +5,8 @@ import com.aliyun.dypnsapi20170525.models.*;
 import com.aliyun.teaopenapi.models.Config;
 import com.aliyun.teautil.models.RuntimeOptions;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -21,11 +23,11 @@ import java.util.Map;
  * 5. 更健壮的异常处理与响应判断
  */
 @Component
+@Slf4j
 public class AliyunSmsUtil {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    // 从配置文件注入（application.yml 或 properties）
     @Value("${aliyun.sms.access-key-id}")
     private String accessKeyId;
 
@@ -45,22 +47,27 @@ public class AliyunSmsUtil {
     private static final long VALID_TIME_SECONDS = 300L;  // 5分钟
     private static final long INTERVAL_SECONDS = 60L;    // 60秒限制
 
-    private final Client client;
+    // 注意：这里不能是 final，因为要在 init 方法里赋值
+    private Client client;
 
-    public AliyunSmsUtil() {
-        this.client = createClient();
-    }
 
-    private Client createClient() {
+
+    /**
+     * 使用 @PostConstruct
+     * Spring 会在填充完 @Value 属性后，自动调用这个方法
+     */
+    @PostConstruct
+    public void init() {
         Config config = new Config()
                 .setAccessKeyId(accessKeyId)
                 .setAccessKeySecret(accessKeySecret)
                 .setEndpoint(endpoint);
-
         try {
-            return new Client(config);
+            this.client = new Client(config);
+            log.info("阿里云短信客户端初始化成功");
         } catch (Exception e) {
-            throw new RuntimeException("初始化阿里云号码认证客户端失败，请检查 AccessKey", e);
+            log.error("阿里云短信客户端初始化失败", e);
+            throw new RuntimeException(e);
         }
     }
 
@@ -123,9 +130,6 @@ public class AliyunSmsUtil {
             CheckSmsVerifyCodeRequest request = new CheckSmsVerifyCodeRequest()
                     .setPhoneNumber(phoneNumber)
                     .setVerifyCode(inputCode);
-            // 如需指定方案或国家码，可取消注释并保持发送/校验一致
-            // .setSchemeName("默认方案")
-            // .setCountryCode("86")
 
             CheckSmsVerifyCodeResponse response = client.checkSmsVerifyCodeWithOptions(request, new RuntimeOptions());
 
